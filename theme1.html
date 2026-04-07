@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Wedding of Romeo & Juliet</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'dark': '#000000',
+                        'dark-card': '#121212',
+                        'gold': '#D4AF37',
+                        'gold-light': '#F1D27B',
+                        'black-pure': '#050505',
+                        'black-rich': '#0a0a0a',
+                    },
+                    fontFamily: {
+                        'serif-elegant': ['"Cinzel Decorative"', 'serif'],
+                        'sans-body': ['"Lora"', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap"
+        rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <style>
+        [x-cloak] {
+            display: none !important;
+        }
+
+        body {
+            font-family: 'Lora', serif;
+            background-color: #000000;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        .wedding-font {
+            font-family: 'Cinzel Decorative', serif;
+        }
+
+        .bg-texture {
+            background-image: url('https://www.transparenttextures.com/patterns/black-linen.png');
+        }
+
+        #cover-overlay {
+            transition: transform 1.2s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+
+        .cover-opened {
+            transform: translateY(-100%);
+        }
+
+        .floral-ornament {
+            pointer-events: none;
+            position: absolute;
+            width: 180px;
+            z-index: 10;
+            opacity: 0.25;
+            /* Fix: Properti filter dibersihkan dari syntax error */
+            filter: invert(72%) sepia(35%) saturate(543%) hue-rotate(1deg) brightness(94%) contrast(89%);
+        }
+
+        /* --- KUSTOMISASI AOS RISE UP --- */
+        [data-aos="fade-up"] {
+            transform: translateY(120px) !important;
+            opacity: 0;
+            transition-property: transform, opacity;
+        }
+        [data-aos="fade-up"].aos-animate {
+            transform: translateY(0) !important;
+            opacity: 1;
+        }
+
+        /* Custom Scrollbar Emas */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: #D4AF37; }
+    </style>
+</head>
+
+<body x-data="weddingApp()" class="antialiased bg-texture">
+
+    <div id="cover-overlay" :class="opened ? 'cover-opened' : ''"
+        class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-cover bg-center text-center px-6"
+        style="background-image: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)), url('https://i.pinimg.com/736x/d2/88/18/d28818f39a510fcf3e3a1218a742a679.jpg');">
+
+        <div class="space-y-6 relative z-10" data-aos="fade-up">
+            <p class="text-gold uppercase tracking-[0.6em] text-xs font-bold">The Wedding Of</p>
+            <h1 class="wedding-font text-5xl md:text-7xl text-white drop-shadow-[0_2px_10px_rgba(212,175,55,0.4)]">Romeo & Juliet</h1>
+
+            <div class="mt-10 p-8 rounded-xl bg-white/5 backdrop-blur-md border border-gold/30">
+                <p class="mb-2 text-sm text-gray-400 uppercase tracking-widest">Dear Our Guest:</p>
+                <h2 class="text-2xl font-bold text-gold-light tracking-wide">
+                    <span x-text="new URLSearchParams(window.location.search).get('to') || 'Tamu Undangan'"></span>
+                </h2>
+                <div class="h-[2px] w-20 bg-gradient-to-r from-transparent via-gold to-transparent mx-auto mt-4"></div>
+            </div>
+
+            <button @click="openInvitation()"
+                class="mt-12 px-12 py-4 bg-gold text-black font-black rounded-full hover:bg-gold-light transition duration-500 shadow-[0_0_20px_rgba(212,175,55,0.4)] animate-bounce uppercase tracking-widest text-xs">
+                Buka Undangan
+            </button>
+        </div>
+    </div>
+
+    <main x-show="opened" x-cloak
+        class="max-w-md mx-auto bg-dark shadow-[0_0_50px_rgba(0,0,0,1)] relative min-h-screen border-x border-gold/10">
+
+        <audio id="audio-bg" loop>
+            <source src="https://inv.punakawandigital.id/wp-content/uploads/2024/09/Tiara-Andini-Arsy-Widianto-Lagu-Pernikahan-Kita-1.53.mp3" type="audio/mp3">
+        </audio>
+
+        <div class="fixed bottom-6 right-6 z-50">
+            <button @click="toggleMusic()"
+                class="bg-dark/80 backdrop-blur shadow-lg p-4 rounded-full border border-gold/50 text-2xl"
+                :class="playing ? 'animate-spin' : ''" style="animation-duration: 6s;">
+                <span x-text="playing ? '💿' : '🔈'"></span>
+            </button>
+        </div>
+
+        <section class="py-20 text-center px-8 bg-dark relative overflow-hidden">
+            <div data-aos="fade-up">
+                <p class="text-gold uppercase tracking-[0.4em] mb-10 text-[10px] font-bold">Save The Date</p>
+
+                <div class="relative inline-block mb-10">
+                    <div class="absolute -inset-2 border-2 border-gold rounded-t-full translate-x-1 translate-y-1"></div>
+                    <div class="relative w-64 h-96 mx-auto rounded-t-full overflow-hidden shadow-2xl border-[4px] border-dark-card">
+                        <img src="https://i.pinimg.com/736x/d2/88/18/d28818f39a510fcf3e3a1218a742a679.jpg" class="w-full h-full object-cover">
+                    </div>
+                </div>
+
+                <h2 class="wedding-font text-4xl text-white mb-6 uppercase tracking-wider">Romeo & Juliet</h2>
+                <div class="h-px w-40 bg-gradient-to-r from-transparent via-gold to-transparent mx-auto mb-6"></div>
+                <p class="text-gold-light font-bold tracking-[0.3em] text-xl font-serif">26 . 10 . 2026</p>
+            </div>
+        </section>
+
+        <section class="py-20 px-8 text-center bg-dark-card border-y border-gold/10" data-aos="fade-up">
+            <h3 class="wedding-font text-3xl text-gold mb-8 italic">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم</h3>
+            <p class="text-[10px] uppercase tracking-widest text-gold opacity-60 mb-6 font-bold">Assalamu’alaikum Warahmatullahi Wabarakatuh</p>
+            <p class="italic text-gray-300 leading-relaxed mb-8 text-sm px-4">
+                "Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri..."
+            </p>
+            <div class="px-6 py-2 border-y border-gold/20 inline-block">
+                <p class="font-bold text-gold tracking-widest uppercase text-[10px]">QS. Ar-Rum: 21</p>
+            </div>
+        </section>
+
+        <section class="py-20 px-8 text-center bg-dark">
+            <h3 class="wedding-font text-2xl tracking-[0.2em] text-gold mb-16 uppercase" data-aos="fade-up">Mempelai</h3>
+            <div class="space-y-20">
+                <div data-aos="fade-right">
+                    <div class="relative w-48 h-48 mx-auto mb-6">
+                        <div class="absolute inset-0 border-2 border-gold rounded-full rotate-45"></div>
+                        <img src="https://i.pinimg.com/1200x/5c/6e/0d/5c6e0d923f3aa4730a190ed84b01e32a.jpg"
+                            class="w-full h-full rounded-full border-4 border-dark object-cover shadow-xl relative z-10">
+                    </div>
+                    <h4 class="wedding-font text-2xl text-white font-bold tracking-wider">Romeo Montague</h4>
+                    <p class="text-[10px] text-gold opacity-70 uppercase mt-2 tracking-widest">Putra Bpk. Montague & Ibu Caroline</p>
+                </div>
+
+                <div class="text-gold text-4xl wedding-font opacity-50 italic" data-aos="zoom-in">&</div>
+
+                <div data-aos="fade-left">
+                    <div class="relative w-48 h-48 mx-auto mb-6">
+                        <div class="absolute inset-0 border-2 border-gold rounded-full -rotate-12"></div>
+                        <img src="https://i.pinimg.com/736x/72/11/88/721188b3db8154cb947aa4b0ab5d62a7.jpg"
+                            class="w-full h-full rounded-full border-4 border-dark object-cover shadow-xl relative z-10">
+                    </div>
+                    <h4 class="wedding-font text-2xl text-white font-bold tracking-wider">Juliet Capulet</h4>
+                    <p class="text-[10px] text-gold opacity-70 uppercase mt-2 tracking-widest">Putri Bpk. Capulet & Ibu Lady Capulet</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-20 px-6 bg-dark-card text-center">
+            <h3 class="wedding-font text-2xl tracking-[0.2em] text-gold mb-12 uppercase" data-aos="fade-up">Acara</h3>
+
+            <div class="grid grid-cols-4 gap-2 mb-16" data-aos="zoom-in">
+                <template x-for="(val, unit) in countdown" :key="unit">
+                    <div class="bg-black p-3 rounded-xl border border-gold/30 shadow-lg">
+                        <span class="block text-2xl font-bold text-gold" x-text="val">00</span>
+                        <span class="text-[8px] uppercase tracking-tighter text-gray-500" x-text="unit"></span>
+                    </div>
+                </template>
+            </div>
+
+            <div class="space-y-6 mb-12 max-w-sm mx-auto px-4">
+                <div class="border-2 border-gold p-8 text-left relative bg-transparent" data-aos="fade-up">
+                    <h4 class="text-gold font-bold uppercase tracking-[0.3em] text-[10px] mb-6">Akad Nikah</h4>
+                    <div class="space-y-2">
+                        <p class="text-3xl font-bold text-gold font-serif tracking-tight">08.00 - 10.00 WIB</p>
+                        <p class="text-lg font-bold text-gold uppercase tracking-widest">Masjid Agung Al-Azhar</p>
+                        <p class="text-sm text-gold/80 font-light leading-relaxed">Jl. Sisingamangaraja, Kebayoran Baru, Jakarta Selatan</p>
+                    </div>
+                </div>
+
+                <div class="border-2 border-gold p-8 text-left relative bg-transparent" data-aos="fade-up" data-aos-delay="200">
+                    <h4 class="text-gold font-bold uppercase tracking-[0.3em] text-[10px] mb-6">Resepsi Pernikahan</h4>
+                    <div class="space-y-2">
+                        <p class="text-3xl font-bold text-gold font-serif tracking-tight">11.00 - 13.00 WIB</p>
+                        <p class="text-lg font-bold text-gold uppercase tracking-widest">Gedung Bidakara</p>
+                        <p class="text-sm text-gold/80 font-light leading-relaxed">Jl. Gatot Subroto Kav. 71-73, Menteng Dalam, Jakarta</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-4" data-aos="zoom-in">
+                <div class="h-64 rounded-2xl overflow-hidden shadow-2xl border-2 border-gold/30">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.255280362839!2d106.79633647587428!3d-6.230036660157077!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69f168f0744131%3A0x6b48450f3c509798!2sMasjid%20Agung%20Al-Azhar!5e0!3m2!1sid!2sid!4v1710000000000!5m2!1sid!2sid" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                </div>
+                <a href="https://maps.app.goo.gl/3K1hH" target="_blank"
+                    class="flex items-center justify-center gap-2 w-full bg-gold text-black py-4 rounded-xl font-black text-[10px] uppercase tracking-widest shadow-[0_0_15px_rgba(212,175,55,0.3)]">
+                    📍 Buka Lokasi Map
+                </a>
+            </div>
+        </section>
+
+        <section class="py-24 px-8 bg-black-pure border-b border-gold/20 relative overflow-hidden">
+            <h3 class="wedding-font text-2xl tracking-[0.3em] text-center text-gold mb-20 uppercase" data-aos="fade-up">Our Love Story</h3>
+            <div class="relative border-l-2 border-gold/30 ml-2 space-y-16 max-w-sm mx-auto pl-8">
+                <div class="relative" data-aos="fade-left">
+                    <span class="absolute -left-[41px] top-0 h-4 w-4 bg-gold border-4 border-black-pure rounded-full shadow-[0_0_10px_rgba(197,160,89,0.5)]"></span>
+                    <h4 class="font-bold text-gold-light text-sm uppercase tracking-widest mb-4">2021 - First Meet</h4>
+                    <div class="mb-4 border-2 border-gold rounded-2xl overflow-hidden shadow-lg bg-black-rich">
+                        <img src="https://images.pexels.com/photos/1035665/pexels-photo-1035665.jpeg?auto=compress&cs=tinysrgb&w=600" class="w-full h-48 object-cover grayscale hover:grayscale-0 transition duration-700">
+                    </div>
+                    <p class="text-xs text-gold/80 italic leading-relaxed bg-black-rich/50 p-4 rounded-xl border border-gold/10">
+                        Berawal dari pertemuan singkat di sebuah kedai kopi yang berujung pada percakapan tak terhingga hingga senja tiba.
+                    </p>
+                </div>
+
+                <div class="relative" data-aos="fade-left" data-aos-delay="200">
+                    <span class="absolute -left-[41px] top-0 h-4 w-4 bg-gold border-4 border-black-pure rounded-full shadow-[0_0_10px_rgba(197,160,89,0.5)]"></span>
+                    <h4 class="font-bold text-gold-light text-sm uppercase tracking-widest mb-4">2026 - Commitment</h4>
+                    <div class="mb-4 border-2 border-gold rounded-2xl overflow-hidden shadow-lg bg-black-rich">
+                        <img src="https://images.pexels.com/photos/2253879/pexels-photo-2253879.jpeg?auto=compress&cs=tinysrgb&w=600" class="w-full h-48 object-cover grayscale hover:grayscale-0 transition duration-700">
+                    </div>
+                    <p class="text-xs text-gold/80 italic leading-relaxed bg-black-rich/50 p-4 rounded-xl border border-gold/10">
+                        Setelah melewati berbagai musim, kami memutuskan untuk melangkah bersama menuju babak baru yang penuh dengan Janji Suci.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-20 px-4 bg-dark-card">
+            <h3 class="wedding-font text-2xl tracking-[0.2em] text-center text-gold mb-12 uppercase" data-aos="fade-up">Our Moments</h3>
+            <div class="columns-2 gap-3 space-y-3" data-aos="zoom-in">
+                <img src="https://images.pexels.com/photos/1444442/pexels-photo-1444442.jpeg?auto=compress&cs=tinysrgb&w=600" class="rounded-lg border border-gold/10 shadow-lg">
+                <img src="https://images.pexels.com/photos/169190/pexels-photo-169190.jpeg?auto=compress&cs=tinysrgb&w=600" class="rounded-lg border border-gold/10 shadow-lg">
+                <img src="https://images.pexels.com/photos/256737/pexels-photo-256737.jpeg?auto=compress&cs=tinysrgb&w=600" class="rounded-lg border border-gold/10 shadow-lg">
+                <img src="https://images.pexels.com/photos/1024993/pexels-photo-1024993.jpeg?auto=compress&cs=tinysrgb&w=600" class="rounded-lg border border-gold/10 shadow-lg">
+            </div>
+        </section>
+
+        <footer class="py-16 bg-black text-center border-t border-gold/20">
+            <h2 class="wedding-font text-3xl text-gold mb-4">Romeo & Juliet</h2>
+            <p class="text-[8px] tracking-[0.5em] text-gray-500 uppercase">Premium Digital Invitation 2026</p>
+        </footer>
+
+    </main>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    function weddingApp() {
+        return {
+            opened: false,
+            playing: false,
+            countdown: {
+                hari: '00',
+                jam: '00',
+                menit: '00',
+                detik: '00'
+            },
+            targetDate: new Date('2026-10-26T08:00:00').getTime(),
+
+            openInvitation() {
+                this.opened = true;
+                this.playing = true;
+                document.getElementById('audio-bg').play();
+                
+                // 1. Jalankan countdown
+                this.startCountdown();
+
+                // 2. Trik Utama: Tunggu animasi cover slide-up selesai (1.2 detik)
+                // Baru kemudian inisialisasi AOS agar tidak muncul sekaligus di awal
+                setTimeout(() => {
+                    AOS.init({
+                        duration: 1000,
+                        once: true,
+                        offset: 200, // Menambah offset agar animasi benar-benar muncul pas di-scroll lebih dalam
+                        mirror: false
+                    });
+                }, 1250); // Delay sedikit di atas durasi transisi cover (1.2s)
+            },
+
+            toggleMusic() {
+                const audio = document.getElementById('audio-bg');
+                this.playing ? audio.pause() : audio.play();
+                this.playing = !this.playing;
+            },
+
+            startCountdown() {
+                setInterval(() => {
+                    const now = new Date().getTime();
+                    const diff = this.targetDate - now;
+                    if (diff > 0) {
+                        this.countdown.hari = this.fNum(Math.floor(diff / (1000 * 60 * 60 * 24)));
+                        this.countdown.jam = this.fNum(Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)));
+                        this.countdown.menit = this.fNum(Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)));
+                        this.countdown.detik = this.fNum(Math.floor((diff % (1000 * 60)) / 1000));
+                    }
+                }, 1000);
+            },
+
+            fNum(n) {
+                return n < 10 ? '0' + n : n;
+            }
+        }
+    }
+
+    // Inisialisasi awal hanya untuk elemen yang terlihat di Cover (seperti judul & tombol)
+    AOS.init({
+        duration: 1000,
+        once: true
+    });
+</script>
+</body>
+
+</html>
